@@ -1,66 +1,92 @@
-# Le Cronache del Sigillo — Versione 2.0 (EXTRA)
+<div align="center">
 
-Questa distribuzione **sostituisce la parte tecnica degli Step 26–30 con due guide EXTRA**. Si basa sulle meccaniche degli Step 01–25 ed estende lo Step 26 esistente.
+![Le Cronache del Sigillo — RPG console illustrativo](assets/banner.svg)
 
-## Avvio
+# Le Cronache del Sigillo
 
-Requisito: **.NET SDK 8**. Apri un terminale nella cartella `LeCronacheDelSigillo` (la cartella che contiene `.csproj`):
+**RPG testuale in C# che combina sistemi di gioco orientati agli oggetti e contenuti esterni in JSON.**
 
-```powershell
+[![C#](https://img.shields.io/badge/C%23-RPG-7252A5)](LeCronacheDelSigillo.csproj)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](LeCronacheDelSigillo.csproj)
+[![JSON](https://img.shields.io/badge/JSON-Data_Driven-8C624C)](Dati/)
+[![License](https://img.shields.io/badge/License-See_File-737373)](LICENSE)
+
+[Portfolio case study](https://ilmuratore.github.io/portfolio/projects/le-cronache-del-sigillo/) · [Source](https://github.com/ilmuratore/LeCronacheDelSigillo)
+
+</div>
+
+## Panoramica
+
+**Le Cronache del Sigillo** è un'applicazione console .NET pensata come laboratorio pratico di C# e OOP. Presenta personaggi, nemici, missioni, inventario, negozio, dialoghi e combattimenti; separa il **motore di gioco** dai **cataloghi JSON** che definiscono il mondo.
+
+> [!NOTE]
+> È un RPG a scopo didattico, non un titolo commerciale. La copertina è un'illustrazione originale e non uno screenshot del gioco.
+
+## Funzionalità
+
+| Area | Descrizione |
+| --- | --- |
+| **Gameplay** | Menu testuale, partita e combattimento PvE/PvP. |
+| **Progressione** | Personaggi, classi, punti abilità e stato della partita. |
+| **Contenuti** | Missioni, NPC, dialoghi, nemici, oggetti e abilità in `Dati/*.json`. |
+| **Economia** | Inventario, equipaggiamento e negozio configurabile. |
+| **Salvataggi** | Stato del giocatore su JSON; scrittura temporanea prima della sostituzione. |
+| **Validazione** | Verifica dei riferimenti tra cataloghi, elenco e demo tramite opzioni CLI. |
+
+## Stack tecnico
+
+**C#** · **.NET 10** · **System.Text.Json** · **Programmazione orientata agli oggetti**
+
+Il progetto dichiara `<TargetFramework>net10.0</TargetFramework>` nel file `LeCronacheDelSigillo.csproj`. Il requisito precedentemente indicato di .NET 8 non corrisponde al sorgente corrente.
+
+## Architettura
+
+```text
+Program.cs
+   ├── Core/           Partita, menu e schermate
+   ├── Modelli/        Personaggi, missioni, abilità, oggetti
+   ├── Sistemi/        Combattimento, negozio e checkpoint
+   ├── Servizi/        Catalogo, loader, validatore, salvataggi
+   └── Dati/           JSON del mondo e dei contenuti
+```
+
+I dati del mondo e il progresso del giocatore hanno ruoli differenti: `Dati/*.json` definisce le risorse, mentre `Salvataggi/partita.json` conserva lo stato della partita. I checkpoint di combattimento sono temporanei e non costituiscono un sistema di backup.
+
+## Avvio rapido
+
+Richiede **.NET SDK 10**.
+
+```bash
+git clone https://github.com/ilmuratore/LeCronacheDelSigillo.git
+cd LeCronacheDelSigillo
+dotnet restore
 dotnet build
 dotnet run
 ```
 
-Controlla i contenuti esterni prima dell'avvio:
+### Verifica dei contenuti
 
-```powershell
+```bash
 dotnet run -- --validate
 dotnet run -- --list
 dotnet run -- --demo
 ```
 
-Con `--validate` il runner verifica l'integrità dei riferimenti. Non crea codice sorgente. I dati vengono caricati da `Dati/*.json` e copiati automaticamente nella directory di output alla build.
+Il caricamento legge i JSON all'avvio. Le aggiunte valide ai dati diventano disponibili al successivo avvio, non attraverso hot reload.
 
-## Due guide EXTRA, 120 minuti complessivi
+## Contenuti e limiti
 
-- **EXTRA 1 — 50 min:** PvP, console, punti abilità (+1 per passaggio di livello), JSON persistente.
-- **EXTRA 2 — 70 min:** refactoring, collezioni, catalogo, 8 file JSON, nuovi nemici/dialoghi/missioni e runner.
+Il catalogo include missioni principali e secondarie, vari tipi di nemici, NPC, oggetti, dialoghi e abilità. I contenuti sono definiti tramite file JSON, ma nuove categorie di effetti o comportamenti richiedono modifica del codice C#.
 
-Si utilizza il **progetto già pronto**. Le guide prevedono modifiche molto circoscritte, non la costruzione completa da zero.
+- I dati vengono caricati all'avvio.
+- Il salvataggio è manuale e non mantiene una cronologia di backup.
+- Non è prevista migrazione automatica dei salvataggi se vengono rimossi ID già utilizzati.
+- I file JSON devono essere validati e le meccaniche provate in esecuzione.
 
-## Organizzazione
+### Verifiche
 
-- `Core`: gestione partita, menu, console.
-- `Modelli`: entità OOP (personaggi, nemici, missioni, oggetti, abilità, enum).
-- `Sistemi`: combattimento PvE/PvP, checkpoint, negozio.
-- `Servizi`: loader, validator, runner e salvataggio.
-- `Dati`: contenuti esterni JSON. Un'aggiunta valida appare al prossimo avvio.
+Il README precedente riportava controlli **statici** su struttura e cataloghi, ma non una build .NET eseguita nel suo ambiente di preparazione. Questa revisione documentale non equivale a un test runtime; usare i comandi sopra nel proprio ambiente.
 
-## Dati inclusi
+## Autore e licenza
 
-- 12 missioni (3 principali, 1 introduttiva, 8 secondarie)
-- 11 tipi di nemici (incluso il boss)
-- 6 NPC e 24 linee di dialogo
-- 11 oggetti, un negozio configurabile e inventario iniziale esterno
-- 6 abilità (2 per classe)
-
-## Stato e persistibilità
-
-Il salvataggio è manuale nel villaggio (opzione 8), mentre il caricamento è nel menu iniziale (opzione 2). Il percorso, avviando il programma dalla radice del progetto, è `Salvataggi/partita.json`.
-
-**Non modificare le definizioni nel salvataggio.** `Dati/*.json` descrive il mondo; `Salvataggi/partita.json` descrive il progresso del giocatore. I checkpoint del combattimento sono solo in memoria. La modalità PvP non cambia la partita PvE.
-
-Il file JSON è aggiornato con scrittura su `.tmp` e sostituzione del file precedente. Non è presente un sistema di backup storico o sincronizzazione cloud.
-
-## Limiti intenzionali
-
-- Caricamento contenuti **all'avvio**, non hot-reload.
-- L'aggiunta di nemici comuni, missioni, dialoghi, equipaggiamenti e articoli del negozio è data-driven. Una nuova categoria di effetti o una nuova IA richiede codice C#.
-- Solo due abilità per classe nel modello didattico corrente.
-- La condotta speciale di `Boss` è la stessa per i boss contrassegnati `Boss: true`.
-- Il salvataggio potrebbe rifiutare ID già presenti nella partita se rimossi dal catalogo; non vengono migrate automaticamente le versioni dei salvataggi.
-- Le azioni nei menu, il bilanciamento e la sicurezza di tutte le modifiche ai JSON richiedono collaudo effettivo con .NET.
-
-## Stato delle verifiche
-
-Sono stati eseguiti controlli statici di delimitatori, integrità dei file JSON, unicità degli ID, riferimenti e prerequisiti. **Non è stata eseguita una build `.NET`** perché l'SDK non è disponibile nell'ambiente di preparazione. Prima dell'aula eseguire i comandi sopra e seguire `CHECKLIST_TEST_MANUALI.md`.
+[Simone Iengo](https://github.com/ilmuratore) · [Portfolio](https://ilmuratore.github.io/portfolio/) · [License](LICENSE)
